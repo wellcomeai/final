@@ -1,5 +1,8 @@
-fastapi==0.104.1
-uvicorn[standard]==0.24.0
-httpx==0.25.1
-python-multipart==0.0.6
-psutil==5.9.8
+aiogram==3.7.0
+fastapi==0.111.0
+uvicorn==0.30.1
+sqlalchemy==2.0.31
+asyncpg==0.29.0
+pydantic-settings==2.3.4
+httpx==0.27.0
+python-dotenv==1.0.1

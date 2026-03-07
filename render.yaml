@@ -1,12 +1,9 @@
 services:
   - type: web
-    name: wellcome-ai
+    name: lovecall-bot
     env: python
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    startCommand: python main.py
     envVars:
-      - key: OPENAI_API_KEY
-        sync: false
       - key: PORT
-        value: 5050
-    plan: starter
+        value: 8000
