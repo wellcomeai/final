@@ -1,4 +1,5 @@
 import logging
+import time
 from datetime import datetime
 from typing import Optional
 
@@ -8,6 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database.models import Payment
 
 logger = logging.getLogger(__name__)
+
+# Offset to avoid collisions with old InvIds registered in Robokassa
+_INV_ID_OFFSET = 100_000
 
 
 async def create_payment(
@@ -24,8 +28,8 @@ async def create_payment(
     await session.commit()
     await session.refresh(payment)
 
-    # Use payment.id as robokassa_inv_id for uniqueness
-    payment.robokassa_inv_id = payment.id
+    # Generate unique inv_id that won't collide with previously used ones
+    payment.robokassa_inv_id = _INV_ID_OFFSET + payment.id
     await session.commit()
     await session.refresh(payment)
 
