@@ -23,7 +23,7 @@ class Settings(BaseSettings):
 
     # App
     SUPPORT_USERNAME: str = "well_sh"
-    CALL_PRICE_RUB: float = 99.0
+    CALL_PRICE_RUB: float = 9.0
     MAX_RETRY_ATTEMPTS: int = 3
 
     # Port
