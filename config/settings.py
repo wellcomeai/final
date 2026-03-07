@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     ROBOKASSA_LOGIN: str
     ROBOKASSA_PASSWORD1: str
     ROBOKASSA_PASSWORD2: str
-    ROBOKASSA_PAYMENT_AMOUNT: float = 99.0
+    ROBOKASSA_PAYMENT_AMOUNT: float = 9.0
     ROBOKASSA_TEST_MODE: bool = False
     ROBOKASSA_WEBHOOK_URL: str = ""
 
