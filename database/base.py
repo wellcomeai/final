@@ -17,9 +17,17 @@ class Base(DeclarativeBase):
 async def init_db() -> None:
     from database.models import User, Order, Payment  # noqa: F401
 
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    logger.info("Database tables created successfully")
+    logger.info(
+        "Initializing database. Known tables: %s",
+        list(Base.metadata.tables.keys()),
+    )
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        logger.info("Database tables created successfully")
+    except Exception:
+        logger.exception("Failed to create database tables")
+        raise
 
 
 async def get_session() -> AsyncSession:
