@@ -125,6 +125,7 @@ async def start_call(
         "caller_phone": settings.VOICYFY_CALLER_PHONE,
         "first_phrase": first_phrase,
         "task": task,
+        "task_description": task,
         "mute_duration_ms": 2000,
     }
 
