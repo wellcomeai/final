@@ -24,7 +24,7 @@ def main_menu_kb() -> ReplyKeyboardMarkup:
 def confirm_order_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="✅ Оплатить 99₽", callback_data="pay")],
+            [InlineKeyboardButton(text=f"✅ Оплатить {int(settings.CALL_PRICE_RUB)}₽", callback_data="pay")],
             [
                 InlineKeyboardButton(text="✏️ Изменить данные", callback_data="edit_order"),
                 InlineKeyboardButton(text="❌ Отмена", callback_data="cancel_order"),
