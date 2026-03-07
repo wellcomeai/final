@@ -3,7 +3,7 @@ import logging
 from aiogram import F, Router
 from aiogram.filters import CommandStart
 from aiogram.fsm.context import FSMContext
-from aiogram.types import Message
+from aiogram.types import CallbackQuery, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bot.keyboards.keyboards import main_menu_kb
@@ -13,6 +13,13 @@ from database.managers.user_manager import get_or_create_user
 logger = logging.getLogger(__name__)
 
 router = Router()
+
+EXAMPLE_AUDIO_URL = (
+    "https://storage-gw-ru-02.voximplant.com/voximplant-records/2026/03/07/"
+    "NmEwMjNiYzZmMzI0N2U2YjY5MzdlNzNkNDg0ZjJkNjUvaHR0cDovL3d3dy1ydS0yNy0yMS52b3"
+    "hpbXBsYW50LmNvbTo4MDgwL3JlY29yZHMvMjAyNi8wMy8wNy85ODNDMUZBNjkxMEQzMzVDLjE3"
+    "NzI5MTIyMzYuNTgwMDkzMC5tcDM-.mp3?record_id=16857179845"
+)
 
 START_TEXT = (
     "💝 Добро пожаловать в LoveCall!\n\n"
@@ -49,14 +56,26 @@ async def cmd_start(message: Message, session: AsyncSession, state: FSMContext) 
         full_name=message.from_user.full_name,
     )
     await message.answer(START_TEXT, reply_markup=main_menu_kb())
+    await message.answer("🎧 Послушайте как звучит звонок:")
+    await message.answer_audio(audio=EXAMPLE_AUDIO_URL, caption="💘 Пример звонка девушке / жене")
+    await message.answer_audio(audio=EXAMPLE_AUDIO_URL, caption="👩 Пример звонка маме")
+    await message.answer_audio(audio=EXAMPLE_AUDIO_URL, caption="👩‍💼 Пример звонка коллеге")
 
 
-@router.message(F.text == "❓ Как это работает")
-async def how_it_works(message: Message) -> None:
-    await message.answer(HOW_IT_WORKS_TEXT)
+@router.callback_query(F.data == "how_it_works")
+async def how_it_works_cb(callback: CallbackQuery) -> None:
+    await callback.answer()
+    await callback.message.answer(HOW_IT_WORKS_TEXT)
 
 
-@router.message(F.text.in_({"🏠 Главное меню"}))
-async def go_main_menu(message: Message, state: FSMContext) -> None:
+@router.callback_query(F.data == "support")
+async def support_cb(callback: CallbackQuery) -> None:
+    await callback.answer()
+    await callback.message.answer(f"📞 По любым вопросам: @{settings.SUPPORT_USERNAME}")
+
+
+@router.callback_query(F.data == "main_menu")
+async def main_menu_cb(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
     await state.clear()
-    await message.answer("Главное меню", reply_markup=main_menu_kb())
+    await callback.message.answer("Главное меню", reply_markup=main_menu_kb())

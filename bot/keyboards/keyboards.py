@@ -1,24 +1,24 @@
-from aiogram.types import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    KeyboardButton,
-    ReplyKeyboardMarkup,
-)
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from config.settings import settings
 
 
-def main_menu_kb() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="💘 Заказать звонок")],
-            [
-                KeyboardButton(text="❓ Как это работает"),
-                KeyboardButton(text="📞 Поддержка"),
-            ],
+def main_menu_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💘 Заказать звонок", callback_data="start_order")],
+        [
+            InlineKeyboardButton(text="❓ Как это работает", callback_data="how_it_works"),
+            InlineKeyboardButton(text="📞 Поддержка", callback_data="support"),
         ],
-        resize_keyboard=True,
-    )
+    ])
+
+
+def category_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💘 Девушке / Жене", callback_data="category:girlfriend")],
+        [InlineKeyboardButton(text="👩 Маме", callback_data="category:mom")],
+        [InlineKeyboardButton(text="👩‍💼 Коллеге", callback_data="category:colleague")],
+    ])
 
 
 def confirm_order_kb() -> InlineKeyboardMarkup:
@@ -61,11 +61,8 @@ def support_only_kb() -> InlineKeyboardMarkup:
     )
 
 
-def after_call_kb() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="💘 Заказать ещё звонок")],
-            [KeyboardButton(text="🏠 Главное меню")],
-        ],
-        resize_keyboard=True,
-    )
+def after_call_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💘 Заказать ещё звонок", callback_data="start_order")],
+        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="main_menu")],
+    ])

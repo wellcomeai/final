@@ -6,7 +6,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from bot.keyboards.keyboards import confirm_order_kb, main_menu_kb, payment_link_kb
+from bot.keyboards.keyboards import category_kb, confirm_order_kb, main_menu_kb, payment_link_kb
 from bot.states.order_states import OrderStates
 from config.settings import settings
 from database.managers.order_manager import create_order
@@ -20,15 +20,70 @@ router = Router()
 
 PHONE_REGEX = re.compile(r"^\+7\d{10}$")
 
+CATEGORY_LABELS = {
+    "girlfriend": "девушке / жене",
+    "mom": "маме",
+    "colleague": "коллеге",
+}
 
-@router.message(F.text.in_({"💘 Заказать звонок", "💘 Заказать ещё звонок"}))
-async def start_order(message: Message, state: FSMContext) -> None:
+CATEGORY_NAME_PROMPTS = {
+    "girlfriend": "💝 Как зовут вашу любимую?\n\nВведите имя — ассистент обратится именно так.",
+    "mom": "👩 Как зовут вашу маму?\n\nВведите имя — ассистент обратится именно так.",
+    "colleague": "👩‍💼 Как зовут вашу коллегу?\n\nВведите имя — ассистент обратится именно так.",
+}
+
+CATEGORY_MESSAGE_PROMPTS = {
+    "girlfriend": (
+        "✍️ Что передать {name}?\n\n"
+        "Напишите от кого и что хотите сказать.\n\n"
+        "Пример:\n"
+        "«От Антона. Аня, ты самая красивая. Помню как мы познакомились "
+        "на том вечере, ты была в красном платье. Я каждый день радуюсь "
+        "что ты рядом, люблю тебя»\n\n"
+        "Чем больше деталей — тем теплее звонок 💝"
+    ),
+    "mom": (
+        "✍️ Что передать {name}?\n\n"
+        "Напишите от кого и что хотите сказать.\n\n"
+        "Пример:\n"
+        "«От сына Кирилла. Мама, ты столько всего для меня сделала. "
+        "Я редко говорю это вслух, но я очень тебя люблю и ценю. "
+        "С 8 марта!»\n\n"
+        "Чем больше деталей — тем теплее звонок 💝"
+    ),
+    "colleague": (
+        "✍️ Что передать {name}?\n\n"
+        "Напишите от кого и что хотите сказать.\n\n"
+        "Пример:\n"
+        "«От коллег отдела маркетинга. Лена, с 8 марта! "
+        "Ты настоящее украшение нашей команды, без тебя офис был бы "
+        "гораздо серее. Желаем счастья и улыбок!»\n\n"
+        "Чем больше деталей — тем теплее звонок 💝"
+    ),
+}
+
+
+@router.callback_query(F.data == "start_order")
+async def start_order(callback: CallbackQuery, state: FSMContext) -> None:
+    await callback.answer()
     await state.clear()
-    await state.set_state(OrderStates.waiting_name)
-    await message.answer(
-        "💝 Как зовут вашу любимую?\n\n"
-        "Введите имя — ассистент обратится к ней именно так."
+    await state.set_state(OrderStates.waiting_category)
+    await callback.message.answer(
+        "👩 Кому хотите подарить звонок?",
+        reply_markup=category_kb(),
     )
+
+
+@router.callback_query(F.data.startswith("category:"))
+async def process_category(callback: CallbackQuery, state: FSMContext) -> None:
+    category = callback.data.split(":")[1]
+    if category not in CATEGORY_LABELS:
+        await callback.answer("Неверная категория")
+        return
+    await callback.answer()
+    await state.update_data(recipient_category=category)
+    await state.set_state(OrderStates.waiting_name)
+    await callback.message.answer(CATEGORY_NAME_PROMPTS[category])
 
 
 @router.message(OrderStates.waiting_name)
@@ -39,15 +94,11 @@ async def process_name(message: Message, state: FSMContext) -> None:
         return
     await state.update_data(recipient_name=name)
     await state.set_state(OrderStates.waiting_message)
-    await message.answer(
-        f"✍️ Что передать {name}?\n\n"
-        "Напишите всё что хотите:\n"
-        "• Слова любви\n"
-        "• Общие воспоминания\n"
-        "• Пожелания\n"
-        "• Любые детали о ней\n\n"
-        "Чем больше деталей — тем теплее получится звонок 💝"
-    )
+
+    data = await state.get_data()
+    category = data.get("recipient_category", "girlfriend")
+    prompt = CATEGORY_MESSAGE_PROMPTS[category].format(name=name)
+    await message.answer(prompt)
 
 
 @router.message(OrderStates.waiting_message)
@@ -85,9 +136,13 @@ async def process_phone(message: Message, state: FSMContext) -> None:
 
     await message.answer(
         "💌 Проверьте данные:\n\n"
-        f"👤 Имя: {data['recipient_name']}\n"
+        f"👩 Кому: {CATEGORY_LABELS[data['recipient_category']]}\n"
+        f"📛 Имя: {data['recipient_name']}\n"
         f"📱 Телефон: {phone}\n"
         f"💬 Пожелания: {task_preview}\n\n"
+        f"📞 Звонок поступит с номера: {settings.VOICYFY_CALLER_PHONE}\n"
+        "💡 Для усиления эффекта сохраните этот номер как контакт "
+        "«Поздравление с 8 марта 🌷»\n\n"
         f"Стоимость: {int(settings.CALL_PRICE_RUB)}₽\n\n"
         "Всё верно?",
         reply_markup=confirm_order_kb(),
@@ -122,6 +177,7 @@ async def process_pay(callback: CallbackQuery, state: FSMContext, session: Async
         recipient_phone=data["recipient_phone"],
         call_task=data["call_task"],
         payment_id=payment.id,
+        recipient_category=data.get("recipient_category", "girlfriend"),
     )
 
     # Link payment to order
@@ -147,10 +203,10 @@ async def process_pay(callback: CallbackQuery, state: FSMContext, session: Async
 @router.callback_query(F.data == "edit_order")
 async def edit_order(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer()
-    await state.set_state(OrderStates.waiting_name)
+    await state.set_state(OrderStates.waiting_category)
     await callback.message.answer(
-        "✏️ Давайте начнём заново.\n\n"
-        "💝 Как зовут вашу любимую?"
+        "✏️ Давайте начнём заново.\n\n👩 Кому хотите подарить звонок?",
+        reply_markup=category_kb(),
     )
 
 
@@ -158,4 +214,4 @@ async def edit_order(callback: CallbackQuery, state: FSMContext) -> None:
 async def cancel_order(callback: CallbackQuery, state: FSMContext) -> None:
     await callback.answer("Заказ отменён")
     await state.clear()
-    await callback.message.answer("Заказ отменён. Возвращаемся в меню.", reply_markup=main_menu_kb())
+    await callback.message.answer("Заказ отменён.", reply_markup=main_menu_kb())

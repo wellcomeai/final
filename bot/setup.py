@@ -1,7 +1,7 @@
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 
-from bot.handlers import call_result, order, payment, start, support
+from bot.handlers import call_result, order, payment, start
 from bot.middlewares.db_middleware import DbSessionMiddleware
 from config.settings import settings
 
@@ -22,6 +22,5 @@ def create_dispatcher() -> Dispatcher:
     dp.include_router(order.router)
     dp.include_router(call_result.router)
     dp.include_router(payment.router)
-    dp.include_router(support.router)
 
     return dp

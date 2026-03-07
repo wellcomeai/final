@@ -38,6 +38,7 @@ async def retry_call_handler(callback: CallbackQuery, session: AsyncSession) -> 
         recipient_phone=order.recipient_phone,
         recipient_name=order.recipient_name,
         call_task=order.call_task,
+        category=order.recipient_category or "girlfriend",
     )
 
     if session_id:

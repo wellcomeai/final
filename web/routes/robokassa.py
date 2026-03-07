@@ -68,6 +68,7 @@ async def robokassa_webhook(request: Request) -> Response:
             recipient_phone=order.recipient_phone,
             recipient_name=order.recipient_name,
             call_task=order.call_task,
+            category=order.recipient_category or "girlfriend",
         )
 
         if session_id:

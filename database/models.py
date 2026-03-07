@@ -50,6 +50,7 @@ class Order(Base):
     recipient_name: Mapped[str] = mapped_column(String(255), nullable=False)
     recipient_phone: Mapped[str] = mapped_column(String(20), nullable=False)
     call_task: Mapped[str] = mapped_column(Text, nullable=False)
+    recipient_category: Mapped[Optional[str]] = mapped_column(String(50))
 
     # Order status
     status: Mapped[str] = mapped_column(String(50), default="pending_payment")

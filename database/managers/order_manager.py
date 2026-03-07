@@ -17,6 +17,7 @@ async def create_order(
     recipient_phone: str,
     call_task: str,
     payment_id: int,
+    recipient_category: str = "girlfriend",
 ) -> Order:
     order = Order(
         user_id=user_id,
@@ -24,6 +25,7 @@ async def create_order(
         recipient_phone=recipient_phone,
         call_task=call_task,
         payment_id=payment_id,
+        recipient_category=recipient_category,
         status="pending_payment",
     )
     session.add(order)
