@@ -41,18 +41,6 @@ def payment_link_kb(url: str) -> InlineKeyboardMarkup:
     )
 
 
-def no_answer_kb(order_id: int, attempt: int) -> InlineKeyboardMarkup:
-    buttons = []
-    if attempt < 3:
-        buttons.append(
-            [InlineKeyboardButton(text="🔄 Повторить звонок", callback_data=f"retry_call:{order_id}")]
-        )
-    buttons.append(
-        [InlineKeyboardButton(text="📞 Написать в поддержку", url=f"https://t.me/{settings.SUPPORT_USERNAME}")]
-    )
-    return InlineKeyboardMarkup(inline_keyboard=buttons)
-
-
 def support_only_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
@@ -61,8 +49,16 @@ def support_only_kb() -> InlineKeyboardMarkup:
     )
 
 
-def after_call_kb() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="💘 Заказать ещё звонок", callback_data="start_order")],
-        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="main_menu")],
-    ])
+def after_call_kb(order_id: int, attempt: int) -> InlineKeyboardMarkup:
+    buttons = []
+    if attempt < 3:
+        buttons.append(
+            [InlineKeyboardButton(text="🔄 Повторить звонок", callback_data=f"retry_call:{order_id}")]
+        )
+    buttons.append(
+        [InlineKeyboardButton(text="💘 Заказать новый звонок", callback_data="start_order")]
+    )
+    buttons.append(
+        [InlineKeyboardButton(text="🏠 Главное меню", callback_data="main_menu")]
+    )
+    return InlineKeyboardMarkup(inline_keyboard=buttons)

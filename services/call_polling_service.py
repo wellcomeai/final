@@ -69,7 +69,7 @@ async def send_call_result(bot: Bot, order: Order) -> None:
         await bot.send_message(
             chat_id=user_telegram_id,
             text=text,
-            reply_markup=after_call_kb(),
+            reply_markup=after_call_kb(order.id, order.call_attempt),
         )
     except Exception:
         logger.exception("Failed to send call result message")
@@ -92,7 +92,7 @@ async def send_no_answer(bot: Bot, order: Order) -> None:
         text = (
             f"😔 Все 3 попытки исчерпаны.\n\n"
             "Возможно, номер недоступен или занят.\n"
-            f"Напишите нам — разберёмся!"
+            f"Напишите нам — разберёмся! @{settings.SUPPORT_USERNAME}"
         )
         from bot.keyboards.keyboards import support_only_kb
         await bot.send_message(
@@ -104,13 +104,13 @@ async def send_no_answer(bot: Bot, order: Order) -> None:
         text = (
             f"📵 К сожалению, {order.recipient_name} не ответила.\n\n"
             f"Попытка {order.call_attempt} из 3.\n\n"
-            "Что делаем?"
+            "Можете попробовать ещё раз."
         )
-        from bot.keyboards.keyboards import no_answer_kb
+        from bot.keyboards.keyboards import after_call_kb
         await bot.send_message(
             chat_id=user_telegram_id,
             text=text,
-            reply_markup=no_answer_kb(order.id, order.call_attempt),
+            reply_markup=after_call_kb(order.id, order.call_attempt),
         )
 
 

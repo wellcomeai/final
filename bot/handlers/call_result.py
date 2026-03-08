@@ -34,6 +34,14 @@ async def retry_call_handler(callback: CallbackQuery, session: AsyncSession) -> 
 
     await callback.answer("Повторяем звонок...")
 
+    # Предупреждение на последней попытке (call_attempt сейчас == 2, станет 3)
+    if order.call_attempt == 2:
+        await callback.message.answer(
+            "⚠️ Это последняя попытка дозвониться.\n\n"
+            "Если не получается — предупредите получателя, что поступит звонок-поздравление "
+            "с незнакомого номера. Пусть возьмёт трубку и поговорит — это последний шанс!"
+        )
+
     session_id = await start_call(
         recipient_phone=order.recipient_phone,
         recipient_name=order.recipient_name,

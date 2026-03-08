@@ -14,12 +14,11 @@ logger = logging.getLogger(__name__)
 
 router = Router()
 
-EXAMPLE_AUDIO_URL = (
-    "https://storage-gw-ru-02.voximplant.com/voximplant-records/2026/03/07/"
-    "NmEwMjNiYzZmMzI0N2U2YjY5MzdlNzNkNDg0ZjJkNjUvaHR0cDovL3d3dy1ydS0yNy0yMS52b3"
-    "hpbXBsYW50LmNvbTo4MDgwL3JlY29yZHMvMjAyNi8wMy8wNy85ODNDMUZBNjkxMEQzMzVDLjE3"
-    "NzI5MTIyMzYuNTgwMDkzMC5tcDM-.mp3?record_id=16857179845"
-)
+EXAMPLE_AUDIO_GIRLFRIEND = "https://storage-gw-ru-02.voximplant.com/voximplant-records/2026/03/08/MjE3Yzk1OTZhOGMwZThhYTdkMmJjMDI2N2I1OGI0ZmUvaHR0cDovL3d3dy1ydS0yMS0xMy52b3hpbXBsYW50LmNvbTo4MDgwL3JlY29yZHMvMjAyNi8wMy8wOC85M0NEQjI2RTZGNTg1RjRBLjE3NzI5NDg1NDguMjUwOTQzMS5tcDM-.mp3?record_id=16859378685"
+
+EXAMPLE_AUDIO_MOM = "https://pub-da39fb994f3d43fcb81db15f5821fe1d.r2.dev/recordings/4373ea7a-fd12-4e8c-9c99-8d4bb0cf7756/2026/03/08/2pwdB_lJSBCzcN263zJhmZi-pfVLPEqastmOfjXlXNc.mp3"
+
+EXAMPLE_AUDIO_COLLEAGUE = "https://pub-da39fb994f3d43fcb81db15f5821fe1d.r2.dev/recordings/4373ea7a-fd12-4e8c-9c99-8d4bb0cf7756/2026/03/08/bxENbdddSim2VUt8KJJtHL_tSLQJTUEHgO_Q81B2aGc.mp3"
 
 START_TEXT = (
     "💝 Добро пожаловать в LoveCall!\n\n"
@@ -57,9 +56,9 @@ async def cmd_start(message: Message, session: AsyncSession, state: FSMContext) 
     )
     await message.answer(START_TEXT, reply_markup=main_menu_kb())
     await message.answer("🎧 Послушайте как звучит звонок:")
-    await message.answer_audio(audio=EXAMPLE_AUDIO_URL, caption="💘 Пример звонка девушке / жене")
-    await message.answer_audio(audio=EXAMPLE_AUDIO_URL, caption="👩 Пример звонка маме")
-    await message.answer_audio(audio=EXAMPLE_AUDIO_URL, caption="👩‍💼 Пример звонка коллеге")
+    await message.answer_audio(audio=EXAMPLE_AUDIO_GIRLFRIEND, caption="💘 Пример звонка девушке / жене")
+    await message.answer_audio(audio=EXAMPLE_AUDIO_MOM, caption="👩 Пример звонка маме")
+    await message.answer_audio(audio=EXAMPLE_AUDIO_COLLEAGUE, caption="👩‍💼 Пример звонка коллеге")
 
 
 @router.callback_query(F.data == "how_it_works")
